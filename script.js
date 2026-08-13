@@ -129,7 +129,7 @@ async function carregarDados() {
 
     if (
         horaAtual < 8 ||
-        horaAtual >= 23
+        horaAtual >= 17
     ) {
 
         mostrarModoInstitucional();
@@ -155,10 +155,10 @@ async function carregarDados() {
 
         document.getElementById("dataExibida")
             .innerHTML =
-            `<strong>PROGRAMAÇÃO DE HOJE:</strong> ${new Date(hoje + "T12:00:00")
+            `<strong>PROGRAMAÇÃO NOTURNA:</strong> ${new Date(hoje + "T12:00:00")
                 .toLocaleDateString("pt-BR")}`;
 
-        const total = turmasHoje.length;
+        const total = turmasHoje.length;    
 
         document.getElementById("contadorSalas")
             .textContent =
@@ -175,7 +175,8 @@ async function carregarDados() {
             "LAB. INFORMÁTICA",
             "LAB. AUTOMAÇÃO",
             "LAB. ELÉTRICA",
-            "LAB. MECÂNICA"
+            "LAB. MECÂNICA",
+            "LAB. VESTUÁRIO"
         ];
 
         turmasHoje.sort((a, b) => {
