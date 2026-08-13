@@ -128,8 +128,8 @@ async function carregarDados() {
         new Date().getHours();
 
     if (
-        horaAtual < 8 ||
-        horaAtual >= 17
+        horaAtual < 17 ||
+        horaAtual >= 23
     ) {
 
         mostrarModoInstitucional();
