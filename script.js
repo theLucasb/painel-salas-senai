@@ -122,15 +122,59 @@ function atualizarBanner() {
     }
 }
 
+// NOVO: calcula colunas x linhas que melhor preenchem uma tela 16:9,
+// sempre ocupando 100% do espaço disponível, sem sobrar vazio.
+function calcularGrade(total) {
+
+    if (total <= 0) return { cols: 1, rows: 1 };
+
+    const aspectoTela = 16 / 9;
+
+    let melhor = {
+        cols: 1,
+        rows: total,
+        pontuacao: Infinity
+    };
+
+    for (let cols = 1; cols <= total; cols++) {
+
+        const rows = Math.ceil(total / cols);
+        const desperdicio = (cols * rows) - total;
+        const proporcao = cols / rows;
+        const pontuacao =
+            (desperdicio * 2) +
+            Math.abs(proporcao - aspectoTela);
+
+        if (pontuacao < melhor.pontuacao) {
+            melhor = { cols, rows, pontuacao };
+        }
+    }
+
+    return melhor;
+}
+
+function definirGrade(container, cols, rows) {
+
+    container.style.gridTemplateColumns =
+        `repeat(${cols}, 1fr)`;
+
+    container.style.gridTemplateRows =
+        `repeat(${rows}, 1fr)`;
+}
+
 async function carregarDados() {
 
-    const horaAtual =
-        new Date().getHours();
+    const agora = new Date();
+    const diaSemana = agora.getDay(); // 0=domingo ... 6=sábado
+    const horaAtual = agora.getHours();
 
-    if (
-        horaAtual < 17 ||
-        horaAtual >= 23
-    ) {
+    const ehSabado = diaSemana === 6;
+
+    const dentroDoHorario = ehSabado
+        ? (horaAtual >= 7 && horaAtual < 14)
+        : (horaAtual >= 17 && horaAtual < 23);
+
+    if (!dentroDoHorario) {
 
         mostrarModoInstitucional();
 
@@ -153,12 +197,16 @@ async function carregarDados() {
                 item => item.data === hoje
             );
 
+        const rotulo = ehSabado
+            ? "PROGRAMAÇÃO DA MANHÃ"
+            : "PROGRAMAÇÃO NOTURNA";
+
         document.getElementById("dataExibida")
             .innerHTML =
-            `<strong>PROGRAMAÇÃO NOTURNA:</strong> ${new Date(hoje + "T12:00:00")
+            `<strong>${rotulo}:</strong> ${new Date(hoje + "T12:00:00")
                 .toLocaleDateString("pt-BR")}`;
 
-        const total = turmasHoje.length;    
+        const total = turmasHoje.length;
 
         document.getElementById("contadorSalas")
             .textContent =
@@ -196,6 +244,7 @@ async function carregarDados() {
 
         const container =
             document.getElementById("salasContainer");
+
         document
             .getElementById("qrFlutuante")
             .style.display = "block";
@@ -207,6 +256,8 @@ async function carregarDados() {
         container.innerHTML = "";
 
         if (turmasHoje.length === 0) {
+
+            definirGrade(container, 1, 1);
 
             container.innerHTML = `
                 <div class="card sem-aulas">
@@ -226,6 +277,10 @@ async function carregarDados() {
 
             return;
         }
+
+        // NOVO: grade calculada para preencher a tela inteira, sem sobras
+        const { cols, rows } = calcularGrade(total);
+        definirGrade(container, cols, rows);
 
         turmasHoje.forEach(item => {
 
@@ -277,45 +332,13 @@ function mostrarModoInstitucional() {
         "contadorSalas"
     ).innerHTML = "";
 
-    document.getElementById(
-        "salasContainer"
-    ).innerHTML = `
-
-        <div class="institucional-layout">
-
-            <div class="logos-rotativas">
-
-                <img
-                    id="logoInstitucionalRotativa"
-                    src="img/Logo_Sesi_Azul_Fundo_Transparente.png"
-                >
-
-            </div>
-
-            <div class="qr-institucional">
-
-                <h3>
-                    MATRÍCULAS ABERTAS
-                </h3>
-
-                <img
-                    src="img/qrcode-instagram.png"
-                >
-
-                <p>
-                    Escaneie para saber mais
-                </p>
-
-            </div>
-
-        </div>
-
-    `;
-
     const container =
         document.getElementById(
             "salasContainer"
         );
+
+    container.style.gridTemplateColumns = "";
+    container.style.gridTemplateRows = "";
 
     container.classList.add(
         "modo-institucional"
@@ -356,12 +379,7 @@ function mostrarModoInstitucional() {
             8000
         );
     }
-    if (intervaloLogos) {
 
-        clearInterval(intervaloLogos);
-
-        intervaloLogos = null;
-    }
     trocarLogoInstitucional();
 }
 
@@ -389,9 +407,4 @@ atualizarBanner();
 setInterval(
     atualizarBanner,
     10000
-);
-
-setInterval(
-    trocarLogoInstitucional,
-    8000
 );

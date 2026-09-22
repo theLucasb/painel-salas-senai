@@ -4,18 +4,21 @@
     box-sizing: border-box;
 }
 
+html, body {
+    height: 100%; /* NOVO: base sólida para os 100% em cascata */
+    overflow: hidden; /* NOVO: garante que nada vaze da tela da TV */
+}
+
 body {
 
     font-family: 'Inter', sans-serif;
 
     background: #f0f4f8;
-
-    min-height: 100vh;
 }
 
 .app {
 
-    min-height: 100vh;
+    height: 100vh; /* ALTERADO: era min-height — agora fixo, preenche a TV inteira */
 
     display: flex;
 
@@ -110,23 +113,26 @@ main {
     flex: 1;
 
     display: flex;
+
+    overflow: hidden;
+
+    min-height: 0; /* essencial para o filho conseguir usar altura 100% dentro do flex */
 }
 
 #salasContainer {
 
     width: 100%;
 
+    height: 100%;
+
     display: grid;
 
-    grid-template-columns:
-        repeat(auto-fill,
-            minmax(350px, 450px));
+    /* ALTERADO: colunas e linhas agora vêm do JS (calcularGrade),
+       preenchendo 100% do espaço sempre, sem sobra */
 
-    justify-content: center;
+    gap: 16px;
 
-    gap: 20px;
-
-    padding: 20px;
+    padding: 24px;
 }
 
 .card {
@@ -143,7 +149,9 @@ main {
 
     justify-content: center;
 
-    min-height: 140px;
+    min-height: 0;
+
+    overflow: hidden;
 
     box-shadow:
         0 4px 10px rgba(0, 0, 0, .12);
@@ -162,19 +170,21 @@ main {
 }
 
 .sala {
-    font-size: clamp(1.5rem,
-            2vw,
-            2.4rem);
+    font-size: clamp(1.4rem,
+            2.6vw,
+            3.2rem); /* ALTERADO: maior, já que os cards agora ocupam mais espaço */
 
     font-weight: 700;
 }
 
 .turma {
-    font-size: clamp(1.1rem,
-            1.5vw,
-            1.8rem);
+    font-size: clamp(1rem,
+            1.8vw,
+            2.2rem); /* ALTERADO: maior */
 
-    line-height: 1.4;
+    line-height: 1.35;
+
+    margin-top: 6px;
 }
 
 .sem-aulas {
@@ -184,12 +194,12 @@ main {
 
 .sem-aulas .sala {
 
-    font-size: 2rem;
+    font-size: clamp(2rem, 4vw, 4rem);
 }
 
 .sem-aulas .turma {
 
-    font-size: 1.3rem;
+    font-size: clamp(1.2rem, 2.2vw, 2rem);
 }
 
 footer {
