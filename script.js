@@ -1,3 +1,7 @@
+// TESTE MANUAL: defina um número fixo de colunas para experimentar (ex: 3, 4, 5).
+// Deixe como null para voltar ao cálculo automático.
+const FORCAR_COLUNAS = 2;
+
 const logosInstitucionais = [
 
     "img/Logo_Fiep_Azul_Fundo_Transparente.png",
@@ -122,31 +126,45 @@ function atualizarBanner() {
     }
 }
 
-// NOVO: calcula colunas x linhas que melhor preenchem uma tela 16:9,
-// sempre ocupando 100% do espaço disponível, sem sobrar vazio.
+// CORRIGIDO: agora equilibra "menos espaço vazio" com "proporção parecida com a tela"
 function calcularGrade(total) {
 
     if (total <= 0) return { cols: 1, rows: 1 };
 
     const aspectoTela = 16 / 9;
 
-    let melhor = {
-        cols: 1,
-        rows: total,
-        pontuacao: Infinity
-    };
+    let colsIdeal =
+        Math.round(Math.sqrt(total * aspectoTela));
 
-    for (let cols = 1; cols <= total; cols++) {
+    colsIdeal = Math.max(1, Math.min(colsIdeal, total));
+
+    let melhor = null;
+
+    const inicio = Math.max(1, colsIdeal - 2);
+    const fim = Math.min(total, colsIdeal + 2);
+
+    for (let cols = inicio; cols <= fim; cols++) {
 
         const rows = Math.ceil(total / cols);
         const desperdicio = (cols * rows) - total;
         const proporcao = cols / rows;
-        const pontuacao =
-            (desperdicio * 2) +
+        const diferencaProporcao =
             Math.abs(proporcao - aspectoTela);
 
-        if (pontuacao < melhor.pontuacao) {
-            melhor = { cols, rows, pontuacao };
+        if (
+            !melhor ||
+            desperdicio < melhor.desperdicio ||
+            (
+                desperdicio === melhor.desperdicio &&
+                diferencaProporcao < melhor.diferencaProporcao
+            )
+        ) {
+            melhor = {
+                cols,
+                rows,
+                desperdicio,
+                diferencaProporcao
+            };
         }
     }
 
@@ -278,8 +296,15 @@ async function carregarDados() {
             return;
         }
 
-        // NOVO: grade calculada para preencher a tela inteira, sem sobras
-        const { cols, rows } = calcularGrade(total);
+        let cols, rows;
+
+        if (FORCAR_COLUNAS) {
+            cols = FORCAR_COLUNAS;
+            rows = Math.ceil(total / cols);
+        } else {
+            ({ cols, rows } = calcularGrade(total));
+        }
+
         definirGrade(container, cols, rows);
 
         turmasHoje.forEach(item => {
