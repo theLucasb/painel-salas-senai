@@ -1,6 +1,8 @@
 // TESTE MANUAL: defina um número fixo de colunas para experimentar (ex: 3, 4, 5).
 // Deixe como null para voltar ao cálculo automático.
 const FORCAR_COLUNAS = 2;
+// ATIVAR OU DESATIVAR O MODO DE MANUTENÇÃO
+const MODO_MANUTENCAO = true;
 
 const logosInstitucionais = [
 
@@ -180,7 +182,78 @@ function definirGrade(container, cols, rows) {
         `repeat(${rows}, 1fr)`;
 }
 
+function mostrarModoManutencao() {
+
+    console.warn("Painel operando em modo de manutenção.");
+
+    // Esconde QR Code
+    document.getElementById("qrFlutuante")
+        .style.display = "none";
+
+    // Atualiza informações superiores
+    document.getElementById("dataExibida")
+        .textContent = "AVISO INSTITUCIONAL";
+
+    document.getElementById("contadorSalas")
+        .textContent = "";
+
+    // Interrompe rotação de logos
+    if (intervaloLogos) {
+        clearInterval(intervaloLogos);
+        intervaloLogos = null;
+    }
+
+    // Configura container
+    const container = document.getElementById("salasContainer");
+
+    container.classList.remove("modo-institucional");
+
+    container.classList.add("modo-manutencao");
+
+    container.style.gridTemplateColumns = "";
+    container.style.gridTemplateRows = "";
+
+    // Exibe mensagem
+    container.innerHTML = `
+        <div class="manutencao-conteudo">
+
+            <div class="manutencao-icone">
+                <span>⚙</span>
+            </div>
+
+            <h1>
+                PAINEL DE SALAS EM MANUTENÇÃO
+            </h1>
+
+            <h2>
+                Estamos realizando ajustes em nosso sistema.
+            </h2>
+
+            <p>
+                Enquanto isso, para consultar sua sala de aula,
+                procure seu professor ou a Coordenação Pedagógica.
+            </p>
+
+            <div class="manutencao-aviso">
+                CONSULTA TEMPORARIAMENTE INDISPONÍVEL
+            </div>
+
+        </div>
+    `;
+
+    // Atualiza rodapé
+    document.getElementById("ultimaAtualizacao")
+        .textContent = "Sistema temporariamente indisponível.";
+
+}
+
 async function carregarDados() {
+
+    // Verifica se o painel está em manutenção
+    if (MODO_MANUTENCAO) {
+        mostrarModoManutencao();
+        return;
+    }
 
     const agora = new Date();
     const diaSemana = agora.getDay(); // 0=domingo ... 6=sábado
@@ -200,10 +273,14 @@ async function carregarDados() {
     }
 
     try {
-
+        
         const resposta = await fetch(
             `https://thelucasb.github.io/painel-salas-dados/dados.json?v=${Date.now()}`
         );
+
+        if (!resposta.ok) {
+            throw new Error("Não foi possível acessar os dados.");
+        }
 
         const dados = await resposta.json();
 
@@ -329,16 +406,10 @@ async function carregarDados() {
 
     } catch (error) {
 
-        console.error(error);
+        console.error("Erro ao carregar painel:", error);
 
-        document.getElementById("salasContainer")
-            .innerHTML = `
-                <div class="card">
-                    <div class="turma">
-                        Erro ao carregar dados.
-                    </div>
-                </div>
-            `;
+        mostrarModoManutencao();
+
     }
 }
 
@@ -406,6 +477,71 @@ function mostrarModoInstitucional() {
     }
 
     trocarLogoInstitucional();
+}
+
+function mostrarModoManutencao() {
+
+    // Esconde o QR Code flutuante
+    document.getElementById("qrFlutuante")
+        .style.display = "none";
+
+    // Atualiza o cabeçalho de informações
+    document.getElementById("dataExibida")
+        .textContent = "PAINEL DE SALAS";
+
+    document.getElementById("contadorSalas")
+        .textContent = "";
+
+    // Prepara o container
+    const container = document.getElementById("salasContainer");
+
+    container.classList.remove("modo-institucional");
+
+    container.style.gridTemplateColumns = "1fr";
+    container.style.gridTemplateRows = "1fr";
+
+    // Exibe a mensagem
+    container.innerHTML = `
+        <div class="manutencao-container">
+
+            <div class="manutencao-icone">
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="100"
+                    height="100"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.1-3.1a6 6 0 0 1-7.9 7.9l-6.8 6.8a2.1 2.1 0 0 1-3-3l6.8-6.8a6 6 0 0 1 7.9-7.9z"/>
+                </svg>
+            </div>
+
+            <h1>PAINEL DE SALAS EM MANUTENÇÃO</h1>
+
+            <p>
+                Estamos trabalhando para restabelecer
+                a programação das salas.
+            </p>
+
+            <p class="manutencao-orientacao">
+                Para consultar sua sala de aula,
+                procure seu professor ou a
+                Coordenação Pedagógica.
+            </p>
+
+            <span class="manutencao-status">
+                Agradecemos pela compreensão!
+            </span>
+
+        </div>
+    `;
+
+    document.getElementById("ultimaAtualizacao")
+        .textContent = "Sistema temporariamente indisponível.";
 }
 
 atualizarRelogio();

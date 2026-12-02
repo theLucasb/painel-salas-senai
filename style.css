@@ -426,3 +426,77 @@ footer {
             translateY(0);
     }
 }
+/* =====================================
+   TELA DE MANUTENÇÃO
+===================================== */
+
+.manutencao-container {
+
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    justify-content: center;
+    align-items: center;
+
+    text-align: center;
+
+    padding: 30px;
+
+    background: #f0f4f8;
+
+    color: #003366;
+}
+
+.manutencao-icone {
+
+    color: #003366;
+
+    margin-bottom: 25px;
+}
+
+.manutencao-container h1 {
+
+    font-size: clamp(2rem, 3vw, 3.5rem);
+
+    font-weight: 700;
+
+    margin-bottom: 20px;
+
+    letter-spacing: 1px;
+}
+
+.manutencao-container p {
+
+    font-size: clamp(1.1rem, 1.6vw, 1.8rem);
+
+    line-height: 1.5;
+
+    max-width: 900px;
+
+    margin-bottom: 15px;
+
+    color: #444;
+}
+
+.manutencao-container .manutencao-orientacao {
+
+    font-weight: 700;
+
+    color: #003366;
+
+    margin-top: 15px;
+}
+
+.manutencao-status {
+
+    margin-top: 25px;
+
+    font-size: 1.1rem;
+
+    font-weight: 600;
+
+    color: #64748b;
+}
